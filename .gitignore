@@ -1,0 +1,47 @@
+# Reference textbooks (large local PDF/EPUB archives)
+docs/references/
+*.pdf
+*.epub
+
+# C / C++ & CMake build artifacts
+build/
+cmake-build-*/
+out/
+.cache/
+compile_commands.json
+*.o
+*.obj
+*.a
+*.so
+*.so.*
+*.dylib
+*.ko
+*.mod
+*.mod.c
+*.mod.o
+Module.symvers
+modules.order
+
+# Debugging, profiling & packet captures
+core
+core.*
+vgcore.*
+perf.data*
+*.svg
+*.pcap
+*.pcapng
+
+# Secrets & local runtime/cached data
+.env
+.env.*
+!.env.example
+data/raw_api_responses/
+*.sqlite
+*.sqlite3
+*.db
+
+# OS & IDE files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
