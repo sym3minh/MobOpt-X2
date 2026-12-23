@@ -77,10 +77,14 @@ flowchart TB
     MRO -->|"WebSocket Telemetry"| UI["Web Visualizer\n(Google Maps JS API)"]
 ```
 
-### Tách lớp Phần mềm C++ & Data-Oriented Design
-- **Pure Domain Layer (C++20):** Chứa toán học kênh truyền, L3 Filter, Event A3, UE/HO State Machine (`std::variant`) và thuật toán MRO — **0 lời gọi syscall Linux**, 100% tất định và kiểm thử được bằng GoogleTest.
-- **Linux Infrastructure Layer:** Bọc `epoll`, `timerfd`, `signalfd`, `shm_open`/`mmap` và SCTP socket bằng các class **RAII move-only** (tự `close`/`munmap` khi hủy, xử lý chuẩn `EINTR`/`EAGAIN`).
-- **Data-Oriented Design cho `air_sim`:** Dùng **SoA (Structure of Arrays)** (`pos_x[]`, `pos_y[]`, `speed[]`, `shadow_fading[]`) để tận dụng cache line 64B và AVX2; dùng `alignas(64)` tránh False Sharing; không cấp phát động (`new`/`malloc`) trên hot path.
+### Tách lớp Phần mềm C/C++17 & Data-Oriented Design
+- **Pure Domain Layer (C++17 — Static Library `libmobopt_domain.a`):** Chứa toán học kênh truyền, L3 Filter, Event A3, UE/HO State Machine (`std::variant`, `std::optional`) và thuật toán MRO — **0 lời gọi syscall Linux**, 100% tất định và kiểm thử được bằng GoogleTest.
+- **X2 Binary Wire Layer (C11 thuần — Shared Library `libmobopt_x2wire.so`):** Đóng gói/giải mã khung bản tin X2 nhị phân qua giao diện `extern "C"`, giúp luyện C thuần, struct alignment và dynamic linking (`-fPIC`, `RPATH`).
+- **Linux Infrastructure Layer (C++17):** Bọc `epoll`, `timerfd`, `signalfd`, `open`/`mmap`, `shm_open` và SCTP/TCP socket bằng các class **RAII move-only** (tự `close`/`munmap` khi hủy, xử lý chuẩn `EINTR`/`EAGAIN`).
+- **Concurrency & Data-Oriented Design:**
+  - `air_sim` dùng **SoA (Structure of Arrays)** kết hợp **Thread Pool (`std::thread` + `std::mutex` + `std::condition_variable`)** chia 5.000 UE cho 4 nhân CPU tính song song; nạp file độ cao `elevation_grid.bin` bằng **file-backed `mmap(PROT_READ, MAP_PRIVATE)`**.
+  - `mro_ctrl` tách luồng I/O nhận KPI và luồng tối ưu/lưu SQLite qua hàng đợi an toàn luồng; đẩy dữ liệu sang Web UI qua **TCP `SOCK_STREAM` non-blocking (`epoll` Edge-Triggered)** để đối chiếu trực tiếp với SCTP.
+  - Dùng `alignas(64)` tránh False Sharing và **Custom Fixed-size Memory Pool** cho các object sự kiện Handover thay vì `new`/`delete` trên hot path.
 
 ---
 
@@ -89,7 +93,7 @@ flowchart TB
 ### 3.1. POSIX Shared Memory (`/dev/shm`)
 - **Bố cục vùng nhớ:** Control Header (`alignas(64)`) + Radio Snapshot Table (1 writer `air_sim`, N readers `enb_node`) + Per-Node Command `SPSC Ring Buffer` (`enb_node` → `air_sim`).
 - **Đồng bộ Lock-Free:**
-  - **SeqLock** cho Snapshot RSRP/SINR: Writer tăng `seq` lên số lẻ trước khi ghi, lên số chẵn sau khi ghi (`acquire`/`release`). Các trường dữ liệu bên trong dùng `std::atomic<T>` (`memory_order_relaxed`) để hợp lệ tuyệt đối theo chuẩn C++20 và **ThreadSanitizer (TSan)**.
+  - **SeqLock** cho Snapshot RSRP/SINR: Writer tăng `seq` lên số lẻ trước khi ghi, lên số chẵn sau khi ghi (`acquire`/`release`). Các trường dữ liệu bên trong dùng `std::atomic<T>` (`memory_order_relaxed`) để hợp lệ tuyệt đối theo chuẩn C++17 và **ThreadSanitizer (TSan)**.
   - **SPSC Ring Buffer** với `write_idx` và `read_idx` đặt cách nhau bởi `alignas(64)`.
 - **Quy tắc vàng SHM:** Mọi struct phải thỏa `std::is_trivially_copyable_v<T>`; **cấm tuyệt đối** dùng con trỏ thô (`T*`), `std::vector`, `std::string` hoặc hàm ảo trong vùng nhớ chia sẻ.
 

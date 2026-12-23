@@ -21,10 +21,10 @@ Thông số đã kiểm tra trực tiếp trên máy phát triển:
 Bạn đã chọn **Cách 2**: đặt mã nguồn làm việc bên trong hệ thống tệp `ext4` gốc của Ubuntu WSL2 (`~/projects/MobOpt-X2`) để tốc độ biên dịch, chạy test và thao tác Git nhanh nhất, tránh nghẽn cổ chai qua cầu nối `/mnt/d`.
 
 ### 2.1. Hai điểm cần biết trước khi chuyển vào WSL2
-1. **Tài khoản Ubuntu hiện tại:** Hệ thống WSL2 Ubuntu trên máy bạn hiện đang mặc định đăng nhập bằng `root` và thư mục `/home` đang trống. Khi bắt đầu **Milestone 0**, chúng ta sẽ tạo một tài khoản người dùng thường (có quyền `sudo`) để đường dẫn chuẩn là `/home/<tên-user>/projects/MobOpt-X2` (viết tắt là `~/projects/MobOpt-X2`).
-2. **Không cần gõ code bằng Vim/Nano trong terminal:**
-   - Từ Windows, bạn mở thẳng thư mục WSL2 bằng **VS Code (Remote - WSL)** hoặc truy cập qua đường dẫn mạng nội bộ `\\wsl.localhost\Ubuntu\home\<tên-user>\projects\MobOpt-X2` trong File Explorer / IDE bất kỳ.
-   - **Kho sách PDF (`docs/references/`, ~60 MB):** Nên giữ nguyên ở ổ `D:\LinCMap Project\MobOpt-X2\docs\references` (hoặc tạo symlink vào WSL2 nếu cần) để dễ mở đọc trên Windows mà không làm phình ổ đĩa ảo WSL2.
+1. **Tài khoản Ubuntu:** Đã tạo tài khoản thường `vuxhen` (có quyền `sudo`) làm mặc định trong `/etc/wsl.conf`, đường dẫn repo là `/home/vuxhen/projects/MobOpt-X2` (`~/projects/MobOpt-X2`).
+2. **Mở repo từ Windows & Antigravity:**
+   - Truy cập nhanh qua ổ đĩa Windows đã map (ví dụ `W:\home\vuxhen\projects\MobOpt-X2` hoặc `W:\MobOpt-X2`) hoặc Remote-WSL — không cần gõ code bằng Vim/Nano trong terminal.
+   - **Kho sách PDF (`docs/references/`, ~60 MB):** Lưu bên ngoài WSL2 và trỏ bằng symlink `docs/references` để nhẹ ổ đĩa ảo.
 
 ### 2.2. 10 lệnh Linux cơ bản dùng hàng ngày
 | Lệnh | Ý nghĩa đơn giản |
@@ -55,7 +55,8 @@ Bạn đã chọn **Cách 2**: đặt mã nguồn làm việc bên trong hệ th
 ## 4. Quy chuẩn Biên dịch, Debug, Kiểm tra Bộ nhớ & Đo Hiệu năng
 
 ### Build Profiles (CMake + Ninja)
-- **Cờ cảnh báo bắt buộc:** `-Wall -Wextra -Wpedantic -Wconversion -Wshadow` (chuẩn C++20).
+- **Cờ cảnh báo bắt buộc:** `-Wall -Wextra -Wpedantic -Wconversion -Wshadow` (chuẩn **C++17** & **C11**).
+- **Quy chuẩn chất lượng mã:** Kiểm tra định kỳ bằng `clang-format` và `clang-tidy` trước khi chốt mỗi Milestone.
 - **`Debug` (`-O0 -g3`):** Dùng khi step-by-step trong GDB.
 - **`ASan+UBSan` (`-O1 -g -fsanitize=address,undefined -fno-omit-frame-pointer`):** Bắt lỗi tràn bộ đệm, use-after-free, memory leak và Undefined Behavior.
 - **`TSan` (`-O2 -g -fsanitize=thread`):** Bắt lỗi data race trên `SeqLock`, `SPSC Ring Buffer` và `std::atomic` *(chạy riêng, không bật chung với ASan)*.

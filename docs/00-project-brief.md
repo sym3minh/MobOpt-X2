@@ -19,24 +19,25 @@ Trong mạng di động 4G LTE / 5G NR, khi thuê bao (UE) di chuyển dọc cá
 ### Xuất phát điểm hiện tại
 - **Đã nắm:** C/C++ cơ bản (con trỏ, `struct`, OOP class/inheritance).
 - **Cần học & thực hành xuyên suốt dự án:**
-  1. **Cầu nối từ OOP sang Modern C++ (C++17/20):**
-     - **RAII & Smart Pointers:** Thực chất là tận dụng chính *Constructor* và *Destructor* của OOP mà bạn đã biết để "bọc" tài nguyên (bộ nhớ `new`, file descriptor `int fd`, vùng `mmap`). Khi biến ra khỏi scope, Destructor tự động `delete` hoặc `close(fd)` — giúp không bao giờ quên giải phóng khi có lỗi hoặc `return` sớm. `std::unique_ptr` làm việc này tự động cho con trỏ.
-     - Các công cụ C++17/20 sẽ dùng dần: `enum class`, move semantics (`std::move` để chuyển quyền sở hữu tài nguyên thay vì copy), `std::variant` (viết State Machine an toàn), `std::span` (truyền mảng không tốn bản sao), và `std::atomic` (đồng bộ lock-free).
+  1. **Cầu nối từ OOP sang Modern C++ (C++17) & C11 chuẩn:**
+     - **RAII & Smart Pointers:** Thực chất là tận dụng chính *Constructor* và *Destructor* của OOP mà bạn đã biết để "bọc" tài nguyên (bộ nhớ `new`, file descriptor `int fd`, vùng `mmap`, `std::thread`). Khi biến ra khỏi scope, Destructor tự động `delete`, `close(fd)` hoặc `join()` — giúp không bao giờ quên giải phóng khi có lỗi hoặc `return` sớm. `std::unique_ptr` làm việc này tự động cho con trỏ.
+     - Các công cụ **C++17** sẽ dùng dần: `enum class`, move semantics (`std::move` chuyển quyền sở hữu tài nguyên thay vì copy), `std::optional` / `std::variant` (xử lý lỗi & State Machine an toàn), `std::string_view`, structured bindings (`auto [a, b] = ...`), `if constexpr`, và `std::atomic` / `std::thread` / `std::mutex` / `std::condition_variable`.
+     - **C11 thuần & biên giới C/C++ ABI:** Tự viết 1 module đóng gói bản tin nhị phân X2 bằng C11 (`extern "C"`) biên dịch dạng thư viện động `.so` để nắm vững pointer arithmetic, struct layout và dynamic linking.
   2. **Linux từ con số 0 đến System Programming:**
      - Đi từ thao tác terminal & hệ thống tệp cơ bản (M0) → tiến trình & file descriptor (`fork`, `epoll`, `timerfd`, `signalfd`) (M2) → bộ nhớ chia sẻ `shm_open`/`mmap` (M3) → quan sát kernel (`/proc/net/sctp`, `strace`, `sctp.ko`) và lab kernel module tùy chọn (M6).
 
 ### Tóm tắt 11 nhóm năng lực mục tiêu
-1. **C & Modern C++ (C++20):** RAII, smart pointers, move semantics, `std::variant`, `std::span`, xử lý `errno` POSIX sạch sẽ.
+1. **C11 & Modern C++ (C++17):** RAII, smart pointers, move semantics, `std::optional`, `std::variant`, `std::string_view`, structured bindings, kết hợp module C11 thuần (`extern "C"`) và xử lý `errno` POSIX sạch sẽ.
 2. **Kiến trúc & Design Patterns:** Tách Domain Logic thuần khiết khỏi Linux OS Layer; áp dụng State Machine, Strategy/Policy, Reactor pattern.
-3. **Memory & Performance Optimization:** Cache line (`64B`), `alignas(64)` chống false sharing, **SoA (Structure of Arrays)**, không cấp phát động trên hot path.
-4. **Multithreading & Concurrency:** C++ Memory Model (`acquire`/`release`/`relaxed`), tự cài đặt & kiểm chứng `SeqLock` + `SPSC Ring Buffer` không data race.
-5. **Linux System Programming:** `fork`, `execve`, `waitpid`, `signalfd`, `timerfd`, `shm_open`, `ftruncate`, `mmap`, `shm_unlink`.
-6. **Linux Networking & I/O Multiplexing:** Non-blocking `epoll` và **Linux Kernel SCTP** (giữ ranh giới bản tin, multi-streaming tránh Head-of-Line blocking).
-7. **Kernel & Driver cơ bản:** Hiểu ranh giới user-space / kernel-space qua `/proc`, `/sys`, `sctp.ko`, `strace`, và lab nhỏ trên `WSL2-Linux-Kernel`.
-8. **Biên dịch & Linking:** CMake + Ninja, compiler warnings khắt khe, các profile (`Debug`, `ASan+UBSan`, `TSan`, `RelWithDebInfo`), đọc ELF bằng `ldd`, `nm`, `readelf`, `objdump`.
+3. **Memory & Performance Optimization:** Cache line (`64B`), `alignas(64)` chống false sharing, **SoA (Structure of Arrays)**, **Custom Fixed-size Memory Pool / Arena Allocator**, không cấp phát động trên hot path.
+4. **Multithreading & Concurrency:** Đa luồng trong tiến trình (**Thread Pool với `std::thread`, `std::mutex`, `std::condition_variable`**) kết hợp C++17 Memory Model (`acquire`/`release`/`relaxed`), tự cài đặt & kiểm chứng `SeqLock` + `SPSC Ring Buffer` không data race.
+5. **Linux System Programming:** `fork`, `execve`, `waitpid`, `signalfd`, `timerfd`, low-level File I/O (`open`/`read`/`write`/`fsync`), file-backed `mmap` và POSIX Shared Memory (`shm_open`, `ftruncate`, `shm_unlink`).
+6. **Linux Networking & I/O Multiplexing:** Non-blocking `epoll` (Level & Edge Triggered), so sánh trực tiếp **TCP `SOCK_STREAM`** (partial read/write) với **Linux Kernel SCTP** (message boundaries, multi-streaming tránh Head-of-Line blocking).
+7. **Kernel & Driver cơ bản:** Quan sát xuyên suốt user-space / kernel-space qua `/proc/<pid>/*`, `/proc/net/sctp/*`, `/sys/module/sctp/`, `sysctl`, `strace`, và lab nhỏ trên `WSL2-Linux-Kernel`.
+8. **Biên dịch & Linking:** CMake + Ninja, compiler warnings khắt khe, phân biệt **Static (`.a`) và Shared Library (`.so`, `-fPIC`, `RPATH`)**, các profile build (`Debug`, `ASan+UBSan`, `TSan`, `RelWithDebInfo`), đọc ELF bằng `ldd`, `nm`, `readelf`, `objdump`.
 9. **Debugging & Memory Safety:** GDB đa tiến trình (`detach-on-fork`), core dump, ASan, UBSan, TSan và Valgrind (`--track-fds=yes`).
 10. **Profiling & Tracing:** Đo độ trễ `p50`/`p95`/`p99` bằng `CLOCK_MONOTONIC_RAW`, `strace -c`, `tcpdump`/`tshark` bắt gói SCTP, `perf` & FlameGraph.
-11. **Testing & Google Maps:** GoogleTest (unit + integration + fault-injection), offline Routes/Elevation cache và trực quan hóa Maps JS API.
+11. **Testing & Quy trình + Google Maps:** GoogleTest (unit + integration + fault-injection), `clang-format`/`clang-tidy`, offline Routes/Elevation cache và trực quan hóa Maps JS API.
 
 ---
 

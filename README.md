@@ -29,7 +29,8 @@ Toàn bộ tài liệu được thu gọn thành **4 file cốt lõi**, đọc t
 
 | Thứ tự | Tài liệu | Nội dung chính |
 | :--- | :--- | :--- |
-| 1 | [`00-project-brief.md`](docs/00-project-brief.md) | Đề bài MRO, triết lý *Learning-First*, hồ sơ người học (nối từ OOP sang RAII/C++20 & Linux) và bản đồ đọc 9 cuốn sách trong `docs/references/`. |
+| 1 | [`00-project-brief.md`](docs/00-project-brief.md) | Đề bài MRO, triết lý *Learning-First*, hồ sơ người học (nối từ OOP sang RAII/C++17 & C11, Linux) và bản đồ đọc 9 cuốn sách trong `docs/references/`. |
 | 2 | [`01-environment.md`](docs/01-environment.md) | Cấu hình máy thực tế, hướng dẫn dùng **Cách 2 (`~/projects/MobOpt-X2` trong WSL2)** cho người mới Linux, lưu ý WSL2 và chuẩn biên dịch/debug/profiling. |
-| 3 | [`02-domain-and-architecture.md`](docs/02-domain-and-architecture.md) | Toàn bộ kiến thức Viễn thông (Event A3, X2 HO, RLF, MRO), kiến trúc đa tiến trình, tách lớp C++, POSIX SHM (`SeqLock` + `SPSC Ring`) và SCTP. |
+| 3 | [`02-domain-and-architecture.md`](docs/02-domain-and-architecture.md) | Toàn bộ kiến thức Viễn thông (Event A3, X2 HO, RLF, MRO), kiến trúc đa tiến trình, tách lớp C/C++17, POSIX SHM (`SeqLock` + `SPSC Ring`) và SCTP. |
 | 4 | [`03-scope-and-roadmap.md`](docs/03-scope-and-roadmap.md) | Phạm vi MVP vs Non-Goals, ngân sách quy mô trên máy hiện tại và lộ trình 6 mốc học tập **M0–M6** (8–12 tuần). |
+| — | [`PROGRESS.md`](PROGRESS.md) | Nhật ký tiến độ thực tế, quy ước làm việc và checklist các bước đang thực hiện. |
