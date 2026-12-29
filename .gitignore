@@ -1,5 +1,5 @@
 # Reference textbooks (large local PDF/EPUB archives)
-docs/references/
+docs/references
 *.pdf
 *.epub
 

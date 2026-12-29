@@ -18,6 +18,10 @@ Tại mỗi bước thời gian $\Delta t$, RSRP và SINR được tính từ:
 4. **Layer 3 Filtering (3GPP TS 36.331):** Lọc nhiễu tức thời trước khi xét chuyển giao:
    $$F_n = (1 - a) \cdot F_{n-1} + a \cdot M_n, \quad a = \left(\frac{1}{2}\right)^{k/4}$$
 
+> **Quy tắc tính toán RF (Chiến lược 2 giai đoạn M1 → M5):** Không gọi `std::pow` / `std::log10` rải rác trong domain; mọi phép đổi miền và cộng công suất đều đi qua lớp hàm chung (`dbm_to_mw`, `mw_to_dbm`, và `db_sum` theo **Jacobian Logarithm / Log-Sum-Exp**: $\max(a, b) + 10\log_{10}(1 + 10^{-|a - b|/10})$, bỏ qua phép tính khi $|a - b| \ge 40\text{ dB}$). Cả tổng nhiễu SINR lẫn L3 Filter miền tuyến tính ($F_n = \text{db\_sum}(F_{n-1} + 10\log_{10}(1 - a),\; M_n + 10\log_{10}(a))$) đều quy về `db_sum()`.
+> - **M1 (Golden Reference):** Cài bằng `double` chuẩn (`std::pow`/`std::log10`) làm mốc đối chiếu chính xác.
+> - **M5 (Fast RF Math):** Thay backend hot path bằng các kỹ thuật số học nhúng/DSP không dùng `pow`/`log10`: phân thức bậc 2 $\max + \frac{C_1}{(|a-b| + C_2)^2 + C_3}$ cho `db_sum`, **Split Lookup Table (bảng tra Thô + Mịn)** cho `dB → tuyến tính`, và benchmark đối chiếu **fixed-point (Q15) + đếm bit 0 đầu (CLZ) + chuẩn hóa cơ số 2 + đa thức Horner** (mục tiêu sai số `< 0.1 dB` so với Golden Reference M1).
+
 ### 1.2. Điều kiện Chuyển giao Event A3
 Event A3 kích hoạt khi trạm láng giềng ($n$) mạnh hơn trạm đang phục vụ ($p$) đủ lớn và giữ liên tục trong khoảng thời gian **`TTT` (Time-to-Trigger)**:
 - **Entering:** $M_n + Ofn + Ocn - Hys > M_p + Ofp + Ocp + Off$

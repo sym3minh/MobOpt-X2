@@ -48,9 +48,9 @@ Lộ trình được thiết kế **đi từ C++ thuần khiết đến Linux Sy
 - **Tiêu chí hoàn thành:** Tỷ lệ RLF và Ping-Pong khi bật MRO giảm rõ rệt và đo đếm được so với khi tắt MRO trên cùng seed.
 
 ### Milestone 5 (Tuần 10): Tối ưu Bộ nhớ/Hiệu năng, TCP Non-Blocking & Bản đồ Google Maps JS
-- **Mục tiêu:** Chuyển hot path của `air_sim` sang **SoA**, cài đặt **Custom Fixed-size Memory Pool / Arena Allocator** cho object sự kiện Handover để benchmark so với `new`/`delete`, đo độ trễ `p50`/`p95`/`p99` và vẽ FlameGraph; xây dựng cầu nối Telemetry bằng **TCP `SOCK_STREAM` non-blocking (`epoll` Edge-Triggered)** nối lên giao diện web Google Maps JS API (hiển thị UE, Handover, ghim đỏ RLF Trước vs Sau MRO).
-- **Trọng tâm học tập:** Data-Oriented Design, Custom Allocator, so sánh trực tiếp TCP byte-stream (partial read/write) vs SCTP, kiểm tra ELF (`readelf`/`objdump`), profiling trên WSL2.
-- **Tiêu chí hoàn thành:** Có số liệu so sánh trước/sau tối ưu (đạt `p99 < 2 ms` ở quy mô benchmark); bản đồ trực quan hóa rõ sự biến mất của các điểm đỏ RLF sau khi MRO hội tụ.
+- **Mục tiêu:** Chuyển hot path của `air_sim` sang **SoA**, cài đặt **Custom Fixed-size Memory Pool / Arena Allocator** cho object sự kiện Handover để benchmark so với `new`/`delete`, thay thế `std::pow`/`std::log10` trên hot path bằng **Fast RF Math** (phân thức bậc 2 Jacobian cho `db_sum`, **Split Lookup Table Thô + Mịn** cho `dB → tuyến tính`, và mini-benchmark **fixed-point Q15 + CLZ + Horner**), đo độ trễ `p50`/`p95`/`p99` và vẽ FlameGraph; xây dựng cầu nối Telemetry bằng **TCP `SOCK_STREAM` non-blocking (`epoll` Edge-Triggered)** nối lên giao diện web Google Maps JS API (hiển thị UE, Handover, ghim đỏ RLF Trước vs Sau MRO).
+- **Trọng tâm học tập:** Data-Oriented Design, Custom Allocator, số học fixed-point / Fast RF Math (CLZ, đa thức Horner, Split LUT, Jacobian Logarithm), so sánh trực tiếp TCP byte-stream (partial read/write) vs SCTP, kiểm tra ELF (`readelf`/`objdump`), profiling trên WSL2.
+- **Tiêu chí hoàn thành:** Có số liệu so sánh trước/sau tối ưu (đạt `p99 < 2 ms` ở quy mô benchmark); Fast RF Math đạt sai số `< 0.1 dB` so với Golden Reference M1 và cải thiện rõ rệt thời gian chạy trên hot path; bản đồ trực quan hóa rõ sự biến mất của các điểm đỏ RLF sau khi MRO hội tụ.
 
 ### Milestone 6 (Tuần 11–12 — Nâng cao / Tùy chọn): Học tăng cường & Lab Kernel
 - **Mục tiêu:** Tích hợp **Contextual Bandit / Q-Learning** bằng C++ để học `(CIO, TTT)` theo vận tốc UE; thực hiện lab nhỏ trên `WSL2-Linux-Kernel` (character device / `/proc` stats module hoặc eBPF).
