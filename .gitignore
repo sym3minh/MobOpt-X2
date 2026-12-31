@@ -45,3 +45,8 @@ data/raw_api_responses/
 .idea/
 .DS_Store
 Thumbs.db
+
+# Local project docs & AI assistant notes
+PROGRESS.md
+GEMINI.md
+docs/

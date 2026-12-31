@@ -39,6 +39,7 @@ target_compile_options(mobopt_warnings INTERFACE
 # Pure Domain static library: libmobopt_domain.a
 add_library(mobopt_domain STATIC
     src/domain/types.cpp
+    src/domain/radio_channel.cpp
 )
 target_include_directories(mobopt_domain PUBLIC
     ${CMAKE_CURRENT_SOURCE_DIR}/include
@@ -55,6 +56,7 @@ include(GoogleTest)
 
 add_executable(mobopt_domain_tests
     tests/domain/types_test.cpp
+    tests/domain/radio_channel_test.cpp
 )
 target_link_libraries(mobopt_domain_tests
     PRIVATE
