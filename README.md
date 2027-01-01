@@ -1,12 +1,12 @@
 # MobOpt-X2
 
-**Hệ thống Mô phỏng Di động Đa-UE & Tự tối ưu Chuyển giao (Mobility Robustness Optimization — MRO)** xây dựng bằng C/C++ trên Linux (WSL2), sử dụng kiến trúc đa tiến trình, Linux Kernel SCTP (`IPPROTO_SCTP`), POSIX Shared Memory lock-free và trực quan hóa trên Google Maps.
+**Multi-UE Mobility & Mobility Robustness Optimization (MRO) Simulator** built in C/C++17 on Linux (WSL2). The target architecture combines a deterministic pure-domain library with a multi-process RAN runtime communicating over Linux Kernel SCTP (`IPPROTO_SCTP`), lock-free POSIX Shared Memory, and a Google Maps telemetry visualizer.
 
-> **Trạng thái hiện tại:** **Phase 0 — Tài liệu nền tảng & Kiến trúc** (chưa viết mã nguồn và chưa lập implementation plan chi tiết).
+> **Current Status:** **Milestone 1 (In Progress)** — Pure C++17 Domain Layer (`libmobopt_domain.a`).
 
 ---
 
-## Tổng quan Kiến trúc
+## Architecture Overview
 
 ```mermaid
 flowchart LR
@@ -23,14 +23,42 @@ flowchart LR
 
 ---
 
-## Tài liệu Dự án (`docs/`)
+## Implemented Domain Modules
 
-Toàn bộ tài liệu được thu gọn thành **4 file cốt lõi**, đọc theo thứ tự từ trên xuống dưới:
+All modules below live in `libmobopt_domain.a` (`include/mobopt/domain/`, `src/domain/`) with zero Linux syscalls and unit tests in `tests/domain/`:
 
-| Thứ tự | Tài liệu | Nội dung chính |
-| :--- | :--- | :--- |
-| 1 | [`00-project-brief.md`](docs/00-project-brief.md) | Đề bài MRO, triết lý *Learning-First*, hồ sơ người học (nối từ OOP sang RAII/C++17 & C11, Linux) và bản đồ đọc 9 cuốn sách trong `docs/references/`. |
-| 2 | [`01-environment.md`](docs/01-environment.md) | Cấu hình máy thực tế, hướng dẫn dùng **Cách 2 (`~/projects/MobOpt-X2` trong WSL2)** cho người mới Linux, lưu ý WSL2 và chuẩn biên dịch/debug/profiling. |
-| 3 | [`02-domain-and-architecture.md`](docs/02-domain-and-architecture.md) | Toàn bộ kiến thức Viễn thông (Event A3, X2 HO, RLF, MRO), kiến trúc đa tiến trình, tách lớp C/C++17, POSIX SHM (`SeqLock` + `SPSC Ring`) và SCTP. |
-| 4 | [`03-scope-and-roadmap.md`](docs/03-scope-and-roadmap.md) | Phạm vi MVP vs Non-Goals, ngân sách quy mô trên máy hiện tại và lộ trình 6 mốc học tập **M0–M6** (8–12 tuần). |
-| — | [`PROGRESS.md`](PROGRESS.md) | Nhật ký tiến độ thực tế, quy ước làm việc và checklist các bước đang thực hiện. |
+- **`types`**: Core IDs, integer millisecond timestamps (`SimTimeMs`, `DurationMs`), RF/HO parameter structs, and power math helpers (`dbm_to_mw`, `mw_to_dbm`, Jacobian log-sum-exp `db_sum`).
+- **`radio_channel`**: Log-distance path loss, terrain loss input, per-`(UE, Cell)` Gudmundson spatially correlated shadow fading (deterministic SplitMix64 seeding), and `db_sum`-based SINR.
+- **`l3_filter`**: 3GPP TS 36.331 Layer 3 filtering in the linear power domain via `db_sum`, plus fixed-capacity `std::array` `L3FilterBank` (zero heap allocation).
+- **`event_a3`**: 3GPP Event A3 entering/leaving predicates, hysteresis deadband, CIO (`Ocn`), and fixed-capacity edge-triggered `TTT` detector (`EventA3Detector`, zero heap allocation).
+
+**Upcoming in Milestone 1:** `rlf_detector` (`Q_out`/`Q_in`, `N310`/`N311`, `T310`/`T311`), `ho_fsm` (event-driven Mealy FSM with `T304` and 4-class MRO failure attribution), and `scenario_runner`.
+
+---
+
+## Tech Stack
+
+- **Current (M1):** C++17 (strict `-Wall -Wextra -Wpedantic -Wconversion -Wshadow`), CMake, Ninja, GoogleTest, ASan/UBSan, `clang-format`, `clang-tidy`.
+- **Planned (M2–M5):** C11 X2 binary wire shared library (`libmobopt_x2wire.so`), Linux `fork`/`exec`/`epoll`/`timerfd`/`signalfd`, Kernel SCTP multi-streaming, lock-free POSIX SHM (`SeqLock` + `SPSC Ring`), multithreading (`std::thread`), file-backed `mmap`, SQLite, and non-blocking TCP telemetry streaming.
+
+---
+
+## Build & Test (Ubuntu / WSL2)
+
+```bash
+# Configure with AddressSanitizer + UndefinedBehaviorSanitizer
+cmake -G Ninja -B build/asan -DCMAKE_BUILD_TYPE=Debug -DMOBOPT_SANITIZER=asan
+
+# Build library and unit tests
+cmake --build build/asan
+
+# Run unit tests (21/21 passing)
+ctest --test-dir build/asan --output-on-failure
+```
+
+Optional formatting and static analysis checks:
+
+```bash
+clang-format --dry-run --Werror include/mobopt/domain/*.hpp src/domain/*.cpp tests/domain/*.cpp
+clang-tidy -p build/asan src/domain/*.cpp tests/domain/*.cpp
+```

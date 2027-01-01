@@ -14,7 +14,7 @@ double mw_to_dbm(double mw) noexcept {
     return 10.0 * std::log10(mw);
 }
 
-double db_sum(double a_db, double b_db) noexcept {
+double db_sum(double a_db, double b_db) noexcept { //dBm
     const double hi = std::max(a_db, b_db);
     const double diff = std::abs(a_db - b_db);
     if (diff >= 40.0) {

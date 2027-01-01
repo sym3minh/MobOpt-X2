@@ -12,3 +12,6 @@ Checks: >
   -readability-braces-around-statements
 WarningsAsErrors: ''
 HeaderFilterRegex: 'include/mobopt/.*'
+CheckOptions:
+  - key: readability-function-cognitive-complexity.IgnoreMacros
+    value: 'true'
