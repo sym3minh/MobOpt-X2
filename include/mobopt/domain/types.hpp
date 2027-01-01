@@ -49,6 +49,7 @@ struct RlfParams {
 struct HoTimingParams {
     DurationMs ho_prep_delay_ms = 20;
     DurationMs ho_exec_delay_ms = 30;
+    DurationMs t_ho_prep_ms = 500;  // 3GPP TS 36.423 TX2RELOCprep guard timer
     DurationMs t304_ms = 500;
     DurationMs t_store_ue_cntxt_ms = 2000;
     DurationMs t_mts_ms = 1500;

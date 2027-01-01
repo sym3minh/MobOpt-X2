@@ -43,6 +43,7 @@ add_library(mobopt_domain STATIC
     src/domain/l3_filter.cpp
     src/domain/event_a3.cpp
     src/domain/rlf_detector.cpp
+    src/domain/ho_fsm.cpp
 )
 target_include_directories(mobopt_domain PUBLIC
     ${CMAKE_CURRENT_SOURCE_DIR}/include
@@ -63,6 +64,7 @@ add_executable(mobopt_domain_tests
     tests/domain/l3_filter_test.cpp
     tests/domain/event_a3_test.cpp
     tests/domain/rlf_detector_test.cpp
+    tests/domain/ho_fsm_test.cpp
 )
 target_link_libraries(mobopt_domain_tests
     PRIVATE
